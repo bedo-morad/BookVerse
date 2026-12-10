@@ -30,6 +30,12 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <!-- Newer than the version managed by spring-boot 3.3.1 (1.18.32),
+             which cannot run its annotation processing on JDK 27. -->
+        <lombok.version>1.18.48</lombok.version>
+        <!-- Newer than the version managed by spring-boot 3.3.1 (1.19.8),
+             whose docker-java client cannot talk to current Docker daemons. -->
+        <testcontainers.version>1.21.2</testcontainers.version>
     </properties>
     <dependencies>
         <dependency>
@@ -96,10 +102,46 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- Explicit processor path: JDK 27's javac no longer discovers
+                         annotation processors from the compile classpath implicitly. -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- The shared test container is stopped by a JVM shutdown hook
+                         (see AbstractIntegrationTest), so Ryuk is not needed. -->
+                    <environmentVariables>
+                        <TESTCONTAINERS_RYUK_DISABLED>true</TESTCONTAINERS_RYUK_DISABLED>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
