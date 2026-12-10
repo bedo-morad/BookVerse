@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgForOf, NgIf} from "@angular/common";
 import {PageResponseBorrowedBooksResponse} from "../../../../services/models/page-response-borrowed-books-response";
 import {RatingComponent} from "../../components/rating/rating.component";
 import {BorrowedBooksResponse} from "../../../../services/models/borrowed-books-response";
@@ -15,6 +15,7 @@ import {FeedbackService} from "../../../../services/services/feedback.service";
   standalone: true,
   imports: [
     NgForOf,
+    DatePipe,
     RatingComponent,
     NgIf,
     NavigationComponent,

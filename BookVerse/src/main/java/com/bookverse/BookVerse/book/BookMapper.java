@@ -4,6 +4,8 @@ import com.bookverse.BookVerse.file.FileUtils;
 import com.bookverse.BookVerse.history.BookTransactionHistory;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 public class BookMapper {
 
@@ -43,6 +45,10 @@ public class BookMapper {
                 .rate(history.getBook().getRate())
                 .returned(history.isReturned())
                 .returnApproved(history.isReturnApproved())
+                .dueDate(history.getDueDate())
+                .overdue(!history.isReturned()
+                        && history.getDueDate() != null
+                        && history.getDueDate().isBefore(LocalDateTime.now()))
                 .build();
     }
 }

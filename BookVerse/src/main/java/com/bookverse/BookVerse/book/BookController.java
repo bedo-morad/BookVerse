@@ -60,6 +60,15 @@ public class BookController {
         return ResponseEntity.ok(service.findAllBorrowedBooks(page,size,connectedUser));
     }
 
+    @GetMapping("/lent-out")
+    public ResponseEntity<PageResponse<BorrowedBooksResponse>> findAllLentOutBooks(
+            @RequestParam(name = "page",defaultValue = "0",required = false) int page,
+            @RequestParam(name = "size",defaultValue = "10",required = false) int size,
+            Authentication connectedUser
+    ){
+        return ResponseEntity.ok(service.findAllLentOutBooks(page,size,connectedUser));
+    }
+
     @GetMapping("/returned")
     public ResponseEntity<PageResponse<BorrowedBooksResponse>> findAllReturnedBooks(
             @RequestParam(name = "page",defaultValue = "0",required = false) int page,

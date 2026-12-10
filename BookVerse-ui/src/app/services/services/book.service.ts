@@ -20,6 +20,8 @@ import { findAllBooksByOwner } from '../fn/book/find-all-books-by-owner';
 import { FindAllBooksByOwner$Params } from '../fn/book/find-all-books-by-owner';
 import { findAllBorrowedBooks } from '../fn/book/find-all-borrowed-books';
 import { FindAllBorrowedBooks$Params } from '../fn/book/find-all-borrowed-books';
+import { findAllLentOutBooks } from '../fn/book/find-all-lent-out-books';
+import { FindAllLentOutBooks$Params } from '../fn/book/find-all-lent-out-books';
 import { findAllReturnedBooks } from '../fn/book/find-all-returned-books';
 import { FindAllReturnedBooks$Params } from '../fn/book/find-all-returned-books';
 import { findBookById } from '../fn/book/find-book-by-id';
@@ -343,6 +345,31 @@ export class BookService extends BaseService {
    */
   findAllBorrowedBooks(params?: FindAllBorrowedBooks$Params, context?: HttpContext): Observable<PageResponseBorrowedBooksResponse> {
     return this.findAllBorrowedBooks$Response(params, context).pipe(
+      map((r: StrictHttpResponse<PageResponseBorrowedBooksResponse>): PageResponseBorrowedBooksResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `findAllLentOutBooks()` */
+  static readonly FindAllLentOutBooksPath = '/books/lent-out';
+
+  /**
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `findAllLentOutBooks()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  findAllLentOutBooks$Response(params?: FindAllLentOutBooks$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseBorrowedBooksResponse>> {
+    return findAllLentOutBooks(this.http, this.rootUrl, params, context);
+  }
+
+  /**
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `findAllLentOutBooks$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  findAllLentOutBooks(params?: FindAllLentOutBooks$Params, context?: HttpContext): Observable<PageResponseBorrowedBooksResponse> {
+    return this.findAllLentOutBooks$Response(params, context).pipe(
       map((r: StrictHttpResponse<PageResponseBorrowedBooksResponse>): PageResponseBorrowedBooksResponse => r.body)
     );
   }

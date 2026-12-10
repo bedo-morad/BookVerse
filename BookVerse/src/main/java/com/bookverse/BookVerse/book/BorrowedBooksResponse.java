@@ -2,6 +2,8 @@ package com.bookverse.BookVerse.book;
 
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -16,4 +18,6 @@ public class BorrowedBooksResponse {
     private double rate;
     private boolean returned;
     private boolean returnApproved;
+    private LocalDateTime dueDate;
+    private boolean overdue;
 }

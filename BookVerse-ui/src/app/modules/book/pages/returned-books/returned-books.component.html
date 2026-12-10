@@ -17,6 +17,8 @@
       <th scope="col">Title</th>
       <th scope="col">Synopsis</th>
       <th scope="col">ISBN</th>
+      <th scope="col">Due date</th>
+      <th scope="col">Overdue</th>
       <th scope="col">Rate</th>
       <th scope="col"><i class="fas fa-cogs"></i></th>
     </tr>
@@ -29,6 +31,11 @@
       <td>{{ book.title }}</td>
       <td>{{ book.authorName }}</td>
       <td>{{ book.isbn }}</td>
+      <td>{{ book.dueDate ? (book.dueDate | date: 'mediumDate') : '-' }}</td>
+      <td>
+        <span *ngIf="book.overdue" class="badge text-bg-danger">Overdue</span>
+        <span *ngIf="!book.overdue" class="text-success">On time</span>
+      </td>
       <td>
         <div class="d-flex gap-2">
           <app-rating [rating]="book.rate || 0"></app-rating>

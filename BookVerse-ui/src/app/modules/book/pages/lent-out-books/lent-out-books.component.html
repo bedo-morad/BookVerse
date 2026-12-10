@@ -1,0 +1,42 @@
+<h3>Lent out books</h3>
+<hr>
+<table class="table">
+  <thead>
+  <tr>
+    <th scope="col">#</th>
+    <th scope="col">Title</th>
+    <th scope="col">Synopsis</th>
+    <th scope="col">ISBN</th>
+    <th scope="col">Due date</th>
+    <th scope="col">Overdue</th>
+    <th scope="col">Rate</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr
+    *ngFor="let book of lentOutBooks.content;let index= index"
+  >
+    <th scope="row">{{ index + 1 }}</th>
+    <td>{{ book.title }}</td>
+    <td>{{ book.authorName }}</td>
+    <td>{{ book.isbn }}</td>
+    <td>{{ book.dueDate ? (book.dueDate | date: 'mediumDate') : '-' }}</td>
+    <td>
+      <span *ngIf="book.overdue" class="badge text-bg-danger">Overdue</span>
+      <span *ngIf="!book.overdue" class="text-success">On time</span>
+    </td>
+    <td>
+      <div class="d-flex gap-2">
+        <app-rating [rating]="book.rate || 0"></app-rating>
+        {{ book.rate }}
+      </div>
+    </td>
+  </tr>
+  </tbody>
+</table>
+<app-navigation
+  [bookResponse]="lentOutBooks"
+  [size]="size"
+  [page]="page"
+  (goToPage)="goToPage($event)"
+></app-navigation>
