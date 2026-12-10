@@ -1,6 +1,7 @@
 package com.bookverse.BookVerse.book;
 
 import com.bookverse.BookVerse.common.PageResponse;
+import com.bookverse.BookVerse.email.EmailService;
 import com.bookverse.BookVerse.exception.OperationNotPermittedException;
 import com.bookverse.BookVerse.file.FileStorageService;
 import com.bookverse.BookVerse.history.BookTransactionHistory;
@@ -8,6 +9,7 @@ import com.bookverse.BookVerse.history.BookTransactionHistoryRepository;
 import com.bookverse.BookVerse.user.User;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +26,7 @@ import java.util.Objects;
 import static com.bookverse.BookVerse.book.BookSpecification.withOwnerId;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class BookService {
 
@@ -31,6 +34,7 @@ public class BookService {
     private final BookTransactionHistoryRepository bookTransactionHistoryRepository;
     private final BookMapper bookMapper;
     private final FileStorageService fileStorageService;
+    private final EmailService emailService;
 
     @Value("${application.borrow.loan-period-days:7}")
     private long loanPeriodDays;
@@ -185,7 +189,38 @@ public class BookService {
                 .returnApproved(false)
                 .dueDate(LocalDateTime.now().plusDays(loanPeriodDays))
                 .build();
-        return bookTransactionHistoryRepository.save(bookTransactionHistory).getId();
+        Integer savedId = bookTransactionHistoryRepository.save(bookTransactionHistory).getId();
+        notifyOwnerOfBorrowRequest(book, user);
+        return savedId;
+    }
+
+    /**
+     * Fire-and-forget notification to the book owner after a borrow has been
+     * persisted. The email itself is sent asynchronously by {@link EmailService};
+     * this guard additionally ensures no mail failure can surface here and
+     * affect the borrow that already succeeded.
+     */
+    private void notifyOwnerOfBorrowRequest(Book book, User borrower) {
+        try {
+            User owner = book.getOwner();
+            emailService.sendBorrowRequestEmail(
+                    owner.getEmail(),
+                    displayName(owner),
+                    book.getTitle(),
+                    displayName(borrower),
+                    borrower.getEmail()
+            );
+        } catch (Exception e) {
+            log.warn("Failed to notify owner of borrow request for book '{}'", book.getTitle(), e);
+        }
+    }
+
+    private String displayName(User user) {
+        String fullName = user.getFullName();
+        if (fullName == null || fullName.isBlank() || fullName.contains("null")) {
+            return user.getEmail();
+        }
+        return fullName.trim();
     }
 
     public Integer returnBook(Integer bookId, Authentication connectedUser) {
