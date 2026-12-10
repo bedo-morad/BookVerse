@@ -11,11 +11,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -29,6 +31,9 @@ public class BookService {
     private final BookTransactionHistoryRepository bookTransactionHistoryRepository;
     private final BookMapper bookMapper;
     private final FileStorageService fileStorageService;
+
+    @Value("${application.borrow.loan-period-days:7}")
+    private long loanPeriodDays;
 
     public Integer save(BookRequest request, Authentication connectedUser) {
         User user = ((User) connectedUser.getPrincipal());
@@ -117,6 +122,25 @@ public class BookService {
         );
     }
 
+    public PageResponse<BorrowedBooksResponse> findAllLentOutBooks(int page, int size, Authentication connectedUser) {
+        User user = ((User) connectedUser.getPrincipal());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdDate").descending());
+        Page<BookTransactionHistory> allLentOutBooks;
+        allLentOutBooks = bookTransactionHistoryRepository.findAllLentOutBooks(pageable, user.getId());
+        List<BorrowedBooksResponse> booksResponse = allLentOutBooks.stream()
+                .map(bookMapper::toBorrowedBooksResponse)
+                .toList();
+        return new PageResponse<>(
+                booksResponse,
+                allLentOutBooks.getNumber(),
+                allLentOutBooks.getSize(),
+                allLentOutBooks.getTotalElements(),
+                allLentOutBooks.getTotalPages(),
+                allLentOutBooks.isFirst(),
+                allLentOutBooks.isLast()
+        );
+    }
+
     public Integer updateShareableStatus(Integer bookId, Authentication connectedUser) {
         Book book = bookRepository.findById(bookId).orElseThrow(() -> new EntityNotFoundException("no book found with id: " + bookId));
         User user = ((User) connectedUser.getPrincipal());
@@ -159,6 +183,7 @@ public class BookService {
                 .book(book)
                 .returned(false)
                 .returnApproved(false)
+                .dueDate(LocalDateTime.now().plusDays(loanPeriodDays))
                 .build();
         return bookTransactionHistoryRepository.save(bookTransactionHistory).getId();
     }

@@ -24,6 +24,14 @@ public interface BookTransactionHistoryRepository extends JpaRepository<BookTran
     Page<BookTransactionHistory> findAllReturnedBooks(Pageable pageable, @Param("userId") Integer userId);
 
     @Query("""
+            select history
+            from BookTransactionHistory history
+            where history.book.owner.id = :userId
+            and history.returned = false
+            """)
+    Page<BookTransactionHistory> findAllLentOutBooks(Pageable pageable, @Param("userId") Integer userId);
+
+    @Query("""
             select
             (count(*) > 0) As isBorrowed
             from BookTransactionHistory bookTransactionHistory

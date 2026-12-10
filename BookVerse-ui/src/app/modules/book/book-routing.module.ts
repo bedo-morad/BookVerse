@@ -6,6 +6,7 @@ import {MyBooksComponent} from "./pages/my-books/my-books.component";
 import {ManageBookComponent} from "./pages/manage-book/manage-book.component";
 import {BorrowedBookListComponent} from "./pages/borrowed-book-list/borrowed-book-list.component";
 import {ReturnedBooksComponent} from "./pages/returned-books/returned-books.component";
+import {LentOutBooksComponent} from "./pages/lent-out-books/lent-out-books.component";
 import {authGuard} from "../../services/guard/auth.guard";
 
 const routes: Routes = [
@@ -42,6 +43,11 @@ const routes: Routes = [
       {
         path: 'my-returned-books',
         component: ReturnedBooksComponent,
+        canActivate: [authGuard]
+      },
+      {
+        path: 'my-lent-out-books',
+        component: LentOutBooksComponent,
         canActivate: [authGuard]
       }
     ]

@@ -10,6 +10,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -71,13 +72,18 @@ public class TestFixtures {
         return bookRepository.save(book);
     }
 
-    /** Seeds a borrow in the default state: not returned, return not approved. */
+    /** Seeds a borrow in the default state: not returned, return not approved, due in 7 days. */
     public BookTransactionHistory createBorrow(Book book, User borrower) {
+        return createBorrow(book, borrower, LocalDateTime.now().plusDays(7));
+    }
+
+    public BookTransactionHistory createBorrow(Book book, User borrower, LocalDateTime dueDate) {
         BookTransactionHistory history = BookTransactionHistory.builder()
                 .book(book)
                 .user(borrower)
                 .returned(false)
                 .returnApproved(false)
+                .dueDate(dueDate)
                 .build();
         authenticateAs(borrower);
         return historyRepository.save(history);

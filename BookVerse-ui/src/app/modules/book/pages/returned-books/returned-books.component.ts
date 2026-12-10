@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {NavigationComponent} from "../../components/navigation/navigation.component";
-import {NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgForOf, NgIf} from "@angular/common";
 import {RatingComponent} from "../../components/rating/rating.component";
 import {PageResponseBorrowedBooksResponse} from "../../../../services/models/page-response-borrowed-books-response";
 import {BorrowedBooksResponse} from "../../../../services/models/borrowed-books-response";
@@ -12,6 +12,7 @@ import {BookService} from "../../../../services/services/book.service";
   imports: [
     NavigationComponent,
     NgForOf,
+    DatePipe,
     NgIf,
     RatingComponent
   ],

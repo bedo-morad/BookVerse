@@ -29,6 +29,8 @@ spring:
         timeout: 3000
         writetimeout: 5000
 application:
+  borrow:
+    loan-period-days: 7
   security:
     jwt:
       secret-key: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
